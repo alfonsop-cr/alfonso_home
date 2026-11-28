@@ -1,4 +1,6 @@
-/* Seen-gist sync. No compaction. Invalid JSON is a failure, never an empty list. */
+/* Seen-gist sync. No compaction. Invalid JSON is a failure, never an empty list.
+   localState stays live: read it again after each await so a mark that lands
+   during the GET or PATCH is not dropped when the caller applies the result. */
 (function (root, factory) {
     var api = factory();
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -130,6 +132,20 @@
         });
     }
 
+    function stateHasNewMarks(live, base) {
+        return SEEN_TAB_IDS.some(function (id) {
+            var left = (live && live[id]) || { titulos: [], urls: [] };
+            var right = (base && base[id]) || { titulos: [], urls: [] };
+            return hasExtras(left.titulos, right.titulos) || hasExtras(left.urls, right.urls);
+        });
+    }
+
+    function copyShowVistas(into, from) {
+        SEEN_TAB_IDS.forEach(function (id) {
+            into[id].showVistas = !!(from[id] && from[id].showVistas);
+        });
+    }
+
     function unionLists(a, b) {
         return cleanStringList([].concat(a || [], b || []));
     }
@@ -229,12 +245,24 @@
         var original = cloneLocal(localState);
         try {
             var remote = await readRemoteSeen(token, fetchFn);
-            var merged = cloneLocal(original);
+            var merged = cloneLocal(localState);
             var extras = unionInto(merged, remote);
             var didPatch = false;
             if (mode === 'force' || extras) {
                 await patchRemote(token, fetchFn, payloadFrom(merged));
                 didPatch = true;
+                var latest = cloneLocal(localState);
+                if (stateHasNewMarks(latest, merged)) {
+                    unionInto(latest, merged);
+                    await patchRemote(token, fetchFn, payloadFrom(latest));
+                    var after = cloneLocal(localState);
+                    var newer = stateHasNewMarks(after, latest);
+                    if (newer) unionInto(after, latest);
+                    else copyShowVistas(latest, after);
+                    merged = newer ? after : latest;
+                } else {
+                    copyShowVistas(merged, latest);
+                }
             }
             return { ok: true, synced: true, local: merged, didPatch: didPatch, auth: false };
         } catch (e) {
