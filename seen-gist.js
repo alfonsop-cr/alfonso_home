@@ -276,6 +276,15 @@
         }
     }
 
+    /* A sync that started before the click returns lists without the new mark.
+       Assigning them would show the item again. Union into the live lists. */
+    function applySyncedSeen(current, result) {
+        if (!result || !result.synced) return { applied: false, state: current };
+        var next = cloneLocal(current);
+        unionInto(next, result.local);
+        return { applied: true, state: next };
+    }
+
     return {
         SEEN_GIST_ID: SEEN_GIST_ID,
         SEEN_GIST_FILE: SEEN_GIST_FILE,
@@ -285,6 +294,7 @@
         parseGistSeen: parseGistSeen,
         seenFileNeedsRaw: seenFileNeedsRaw,
         seenSyncLeadText: seenSyncLeadText,
-        exchangeSeenLists: exchangeSeenLists
+        exchangeSeenLists: exchangeSeenLists,
+        applySyncedSeen: applySyncedSeen
     };
 });

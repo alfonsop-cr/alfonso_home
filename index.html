@@ -1005,8 +1005,9 @@
     async function applySeenExchange(token, mode) {
         try {
             var result = await SeenGist.exchangeSeenLists(getSeenState(), token, mode);
-            if (result && result.synced) {
-                seenState = result.local;
+            var applied = SeenGist.applySyncedSeen(getSeenState(), result);
+            if (applied.applied) {
+                seenState = applied.state;
                 saveSeenState();
                 rerenderAllSeenTabs();
             }
