@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Probar lectura de tipos de cambio
+        run: python scripts/test_update_monex.py
       - name: Leer MONEX
         id: monex
         continue-on-error: true
@@ -37,18 +39,10 @@ jobs:
             echo "Sin cambios"
           else
             git commit -m "Update official MONEX and BAC ventanilla rates"
-            git push
+            # La corrida publica en la rama que la disparó (schedule: main,
+            # workflow_dispatch: la ref elegida). No empuja a otra rama.
+            git push origin "HEAD:${{ github.ref_name }}"
           fi
-      - name: Fallar si alguna lectura falló
-        if: always()
-        run: |
-          fail=0
-          if [ "${{ steps.monex.outcome }}" != "success" ]; then
-            echo "::error::scripts/update_monex.py falló (outcome=${{ steps.monex.outcome }})"
-            fail=1
-          fi
-          if [ "${{ steps.bac.outcome }}" != "success" ]; then
-            echo "::error::scripts/update_bac.py falló (outcome=${{ steps.bac.outcome }})"
-            fail=1
-          fi
-          exit "$fail"
+      - name: Avisar si una fuente falló
+        if: always() && steps.monex.outcome != 'skipped' && steps.bac.outcome != 'skipped'
+        run: python scripts/fx_job_result.py "${{ steps.monex.outcome }}" "${{ steps.bac.outcome }}"
