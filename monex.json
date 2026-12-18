@@ -1,10 +1,10 @@
 {
-  "fecha": "2026-12-17",
-  "fechaTexto": "17 dic 2026",
-  "promedioPonderado": 443.05,
-  "minimo": 442.2,
-  "maximo": 444.0,
+  "fecha": "2026-12-18",
+  "fechaTexto": "18 dic 2026",
+  "promedioPonderado": 443.82,
+  "minimo": 442.3,
+  "maximo": 444.5,
   "fuente": "BCCR / MONEX",
   "fuenteUrl": "https://sdd.bccr.fi.cr/es/IndicadoresEconomicos/Inicio/Contenedor/920",
-  "actualizado": "2026-12-18T02:42:40Z"
+  "actualizado": "2026-12-18T22:47:45Z"
 }
