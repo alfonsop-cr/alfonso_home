@@ -2,10 +2,10 @@
   "banco": "BAC San José",
   "compra": 442.0,
   "venta": 456.0,
-  "fecha": "2026-12-24",
-  "fechaTexto": "24 dic 2026",
-  "horaTexto": "12:51 p.m.",
+  "fecha": "2026-12-28",
+  "fechaTexto": "28 dic 2026",
+  "horaTexto": "08:34 a.m.",
   "fuente": "Ventanilla BAC San José (BCCR SDDE)",
   "fuenteUrl": "https://sdd.bccr.fi.cr/es/IndicadoresEconomicos/Inicio/Personalizado/2039",
-  "actualizado": "2026-12-26T03:20:45Z"
+  "actualizado": "2026-12-29T02:24:23Z"
 }
